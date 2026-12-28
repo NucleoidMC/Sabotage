@@ -92,6 +92,7 @@ import xyz.nucleoid.stimuli.event.world.ExplosionDetonatedEvent;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -196,8 +197,9 @@ public class SabotageActive {
     }
 
     public PlayerSet getAlivePlayers() {
-        MutablePlayerSet plrs = gameSpace.getPlayers().participants().copy(gameSpace.getServer());
-        plrs.forEach(plr -> {
+        PlayerSet participants = gameSpace.getPlayers().participants();
+        MutablePlayerSet plrs = participants.copy(gameSpace.getServer());
+        participants.forEach(plr -> {
             if (plr.isSpectator() || teamManager.dead.contains(plr)) {
                 plrs.remove(plr);
             }
@@ -361,8 +363,8 @@ public class SabotageActive {
                     applyTestingEffects(plr, true);
                     applyTestingEffects(playerEntity, true);
                     int revealTime = (int) level.getGameTime() + 200;
+                    Role plrRole = teamManager.getPlayerRole(playerEntity);
                     Consumer<GameSpace> func = (gameSpace) -> {
-                        Role plrRole = teamManager.getPlayerRole(playerEntity);
                         gameSpace.getPlayers().sendMessage(
                                 Component.translatable("sabotage.detective_shears_reveal",
                                         playerEntity.getName(),
@@ -397,14 +399,16 @@ public class SabotageActive {
             Consumer<GameSpace> reminder = (gameSpace) -> {
                 gameSpace.getPlayers().sendMessage(Component.translatable("sabotage.tester.message", plr.getName(), 5).withStyle(ChatFormatting.YELLOW));
             };
+
+            Role plrRole = teamManager.getPlayerRole(plr);
+            if (testerBypassers.contains(plr)) {
+                plrRole = Role.INNOCENT;
+                testerBypassers.remove(plr);
+            }
+            Role finalPlrRole = plrRole;
             Consumer<GameSpace> reveal = (gameSpace) -> {
-                Role plrRole = teamManager.getPlayerRole(plr);
-                if (testerBypassers.contains(plr)) {
-                    plrRole = Role.INNOCENT;
-                    testerBypassers.remove(plr);
-                }
                 // isTesterOnCooldown is changed in this method
-                changeTesterWool(plrRole);
+                changeTesterWool(finalPlrRole);
                 for (BlockPos blockPos : map.getTesterCloseRegion().getBounds()) {
                     level.setBlockAndUpdate(blockPos, Blocks.AIR.defaultBlockState());
                 }

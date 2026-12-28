@@ -36,8 +36,8 @@ public class TaskScheduler {
     }
 
     public void onGameEnd() {
-        for (Task task : tasks) {
-            task.task().accept(gameSpace);
+        while (!tasks.isEmpty()) {
+            tasks.removeFirst().task().accept(gameSpace);
         }
     }
 }
