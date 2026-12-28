@@ -92,6 +92,7 @@ import xyz.nucleoid.stimuli.event.world.ExplosionDetonatedEvent;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -196,8 +197,9 @@ public class SabotageActive {
     }
 
     public PlayerSet getAlivePlayers() {
-        MutablePlayerSet plrs = gameSpace.getPlayers().participants().copy(gameSpace.getServer());
-        plrs.forEach(plr -> {
+        PlayerSet participants = gameSpace.getPlayers().participants();
+        MutablePlayerSet plrs = participants.copy(gameSpace.getServer());
+        participants.forEach(plr -> {
             if (plr.isSpectator() || teamManager.dead.contains(plr)) {
                 plrs.remove(plr);
             }
